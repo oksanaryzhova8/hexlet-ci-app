@@ -60,7 +60,7 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE"
 
-    test:
+  test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -87,7 +87,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-    inspect-report:
+  inspect-report:
     needs: test
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
