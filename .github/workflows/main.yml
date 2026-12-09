@@ -60,17 +60,19 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE"
 
-  test:
-    runs-on: ubuntu-26.04
-    outputs:
-      report-name: ${{ steps.report-meta.outputs.name }}
+    test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
     steps:
-      - name: Define report name
-        id: report-meta
-        run: echo 'name=test-report' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
 
-      - uses: actions/checkout@v7.0.1
-      - uses: jdx/mise-action@v5.5.0
+      - uses: jdx/mise-action@v5
+
       - run: mise run setup
 
       - name: Test
@@ -78,30 +80,28 @@ jobs:
 
       - name: Save test report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.report-meta.outputs.name }}
+          name: test-report-${{ matrix.os }}
           path: reports/test-results.xml
           retention-days: 7
           if-no-files-found: error
 
-      - name: Explain failure
-        if: ${{ failure() }}
-        run: echo 'A check failed. Open the first failed step and inspect its log.'
-
-  inspect-report:
+    inspect-report:
     needs: test
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     steps:
-      - name: Download test report
+      - name: Download test reports
         uses: actions/download-artifact@v8.0.2
         with:
-          name: ${{ needs.test.outputs.report-name }}
+          pattern: test-report-*
           path: received-report
 
-      - name: Check downloaded report
-        run: test -s received-report/test-results.xml
+      - name: Check both reports
+        run: |
+          test -s received-report/test-report-ubuntu-24.04/test-results.xml
+          test -s received-report/test-report-ubuntu-26.04/test-results.xml
 
   verify:
     name: CI result
