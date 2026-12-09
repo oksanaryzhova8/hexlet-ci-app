@@ -70,9 +70,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, ubuntu-26.04]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@v5.6.0
 
       - run: mise run setup
 
@@ -81,7 +81,7 @@ jobs:
 
       - name: Save test report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: test-report-${{ matrix.os }}
           path: reports/test-results.xml
