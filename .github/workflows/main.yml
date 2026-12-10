@@ -64,6 +64,7 @@ jobs:
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    cache-mode: none
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -84,6 +85,7 @@ jobs:
 
       - uses: actions/cache@v6.1.0
         id: dependencies
+        if: ${{ false }}
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
